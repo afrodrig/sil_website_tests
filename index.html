@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impact Measurement — Stanford Impact Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* ── SIL Brand Teal ────────────────────── */
+      --teal:         #4DC4BC;
+      --teal-dark:    #38A49D;
+      --teal-deeper:  #2B7E79;
+      --teal-light:   #EBF8F7;
+      --teal-pale:    #F3FAFA;
+      --teal-glow:    rgba(77, 196, 188, 0.18);
+
+      /* ── Stanford Red (pipeline accents) ──── */
+      --red:          #8C1515;
+      --step1:        #8C1515;
+      --step2:        #4D7C4F;
+      --step3:        #2C5F8A;
+
+      /* ── Neutral ──────────────────────────── */
+      --dark:         #1A1A1A;
+      --mid:          #454545;
+      --soft:         #6B6B6B;
+      --lighter:      #9A9A9A;
+      --bg:           #FFFFFF;
+      --bg-off:       #F8F8F7;
+      --border:       #E0E0E0;
+      --border-light: #EBEBEB;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--dark);
+      background: var(--bg);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ════════════════════════════════════════════
+       REVEAL ANIMATIONS
+    ════════════════════════════════════════════ */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(30px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .delay-1  { transition-delay: 0.10s; }
+    .delay-2  { transition-delay: 0.20s; }
+    .delay-3  { transition-delay: 0.30s; }
+    .delay-4  { transition-delay: 0.40s; }
+    .delay-5  { transition-delay: 0.55s; }
+
+    /* ════════════════════════════════════════════
+       NAVIGATION
+    ════════════════════════════════════════════ */
+
+    .nav-bar {
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      background: #fff;
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      padding: 0 40px;
+      transition: box-shadow 0.3s;
+    }
+    .nav-bar.scrolled {
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    /* Left: nav links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      list-style: none;
+    }
+    .nav-links li { position: relative; }
+    .nav-links a {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--dark);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover {
+      color: var(--teal-dark);
+      background: var(--teal-light);
+    }
+    .nav-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+    .nav-search-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--soft);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-search-btn:hover {
+      color: var(--teal-dark);
+      background: var(--teal-light);
+    }
+
+    /* Right: SIL Logo */
+    .sil-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .sil-logo-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    .sil-logo-text {
+      line-height: 1.2;
+      text-align: right;
+    }
+    .sil-logo-text .l1 {
+      display: block;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 300;
+      color: var(--dark);
+      letter-spacing: 0.02em;
+    }
+    .sil-logo-text .l2 {
+      display: block;
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--dark);
+      letter-spacing: 0.01em;
+    }
+
+    /* ════════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════════ */
+
+    .hero {
+      background: var(--teal);
+      padding: 64px 40px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Subtle texture overlay */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 80% 40%, rgba(255,255,255,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 80% at 10% 80%, rgba(0,0,0,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .hero-eyebrow {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      font-weight: 300;
+      color: #fff;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      max-width: 520px;
+    }
+    .hero-rule {
+      width: 40px;
+      height: 3px;
+      background: rgba(255,255,255,0.45);
+      margin-top: 28px;
+      border-radius: 2px;
+    }
+
+    /* ════════════════════════════════════════════
+       PAGE LAYOUT
+    ════════════════════════════════════════════ */
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 72px 40px 120px;
+    }
+
+    /* ── Intro grid ────────────────────────────── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 52px;
+      align-items: start;
+      margin-bottom: 72px;
+    }
+
+    .intro-text h1 {
+      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--dark);
+      margin-bottom: 22px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: 16px;
+      line-height: 1.78;
+      color: var(--mid);
+      margin-bottom: 16px;
+    }
+    p:last-child { margin-bottom: 0; }
+    strong { font-weight: 600; color: var(--dark); }
+
+    .ed-note {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--lighter);
+      border-left: 3px solid var(--border);
+      padding: 6px 12px;
+      margin-bottom: 20px;
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* ── Key question card ──────────────────────── */
+    .key-question {
+      background: var(--teal);
+      border-radius: 12px;
+      padding: 30px 26px;
+      box-shadow: 0 6px 32px rgba(77,196,188,0.22);
+      transition: box-shadow 0.35s ease, transform 0.35s ease;
+    }
+    .key-question:hover {
+      box-shadow: 0 14px 48px rgba(77,196,188,0.32);
+      transform: translateY(-3px);
+    }
+    .kq-label {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.60);
+      margin-bottom: 14px;
+    }
+    .kq-text {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: #fff;
+      line-height: 1.62;
+      margin-bottom: 16px;
+    }
+    .kq-note {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.58;
+    }
+
+    /* ── Divider ────────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-light);
+      margin: 64px 0;
+    }
+
+    /* ── Section labels / headings ──────────────── */
+    .sec-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 20px;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+    }
+
+    /* ════════════════════════════════════════════
+       THEORY OF CHANGE BLOCK
+    ════════════════════════════════════════════ */
+
+    .toc-block {
+      background: var(--teal-pale);
+      border: 1.5px solid rgba(77,196,188,0.22);
+      border-radius: 12px;
+      padding: 36px 36px 32px;
+      margin: 36px 0 64px;
+    }
+    .toc-block .toc-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 24px;
+    }
+
+    .toc-steps {
+      display: flex;
+      align-items: stretch;
+    }
+    .toc-step {
+      flex: 1;
+      text-align: center;
+      padding: 16px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mid);
+      line-height: 1.3;
+      cursor: default;
+      /* Individual animation handled by JS */
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .toc-step:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+      border-color: var(--teal);
+      z-index: 2;
+    }
+    .toc-step.pillar {
+      border-top: 3px solid var(--teal);
+    }
+    .toc-step.outcome {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+      border-top: 3px solid var(--teal-dark);
+    }
+    .toc-step.outcome:hover {
+      border-color: var(--teal-dark);
+      box-shadow: 0 8px 24px rgba(77,196,188,0.38);
+    }
+    .toc-step small {
+      display: block;
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--soft);
+      margin-top: 5px;
+    }
+    .toc-step.outcome small { color: rgba(255,255,255,0.72); }
+    .toc-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border);
+      font-size: 18px;
+      padding: 0 7px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* ════════════════════════════════════════════
+       VERTICAL PIPELINE
+    ════════════════════════════════════════════ */
+
+    .pipeline {
+      position: relative;
+      margin: 36px 0 40px;
+    }
+
+    .pipeline-step {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 22px;
+      align-items: start;
+      position: relative;
+    }
+
+    .pipe-num-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .pipe-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1),
+                  box-shadow 0.3s ease;
+    }
+    .pipeline-step:hover .pipe-circle {
+      transform: scale(1.10);
+    }
+    .pipe-circle.c1 { background: var(--step1); }
+    .pipe-circle.c2 { background: var(--step2); }
+    .pipe-circle.c3 { background: var(--step3); }
+    .pipeline-step:hover .pipe-circle.c1 { box-shadow: 0 6px 20px rgba(140,21,21,0.35); }
+    .pipeline-step:hover .pipe-circle.c2 { box-shadow: 0 6px 20px rgba(77,124,79,0.35); }
+    .pipeline-step:hover .pipe-circle.c3 { box-shadow: 0 6px 20px rgba(44,95,138,0.35); }
+
+    .pipe-connector {
+      width: 2px;
+      flex: 1;
+      min-height: 36px;
+      background: linear-gradient(to bottom, var(--border), rgba(224,224,224,0));
+      border-radius: 1px;
+      margin-top: 4px;
+    }
+
+    /* Content card */
+    .pipe-content {
+      padding-bottom: 36px;
+    }
+    .pipeline-step:last-child .pipe-content {
+      padding-bottom: 0;
+    }
+    .pipe-card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 22px 24px;
+      transition: border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  transform 0.28s cubic-bezier(0.16,1,0.3,1);
+    }
+    .pipeline-step:hover .pipe-card {
+      transform: translateX(5px);
+    }
+    .pipeline-step:nth-child(1):hover .pipe-card {
+      border-color: rgba(140,21,21,0.35);
+      box-shadow: 0 4px 22px rgba(140,21,21,0.09);
+    }
+    .pipeline-step:nth-child(2):hover .pipe-card {
+      border-color: rgba(77,124,79,0.35);
+      box-shadow: 0 4px 22px rgba(77,124,79,0.09);
+    }
+    .pipeline-step:nth-child(3):hover .pipe-card {
+      border-color: rgba(44,95,138,0.35);
+      box-shadow: 0 4px 22px rgba(44,95,138,0.09);
+    }
+
+    .pipe-tag {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .pipe-tag.t1 { color: var(--step1); }
+    .pipe-tag.t2 { color: var(--step2); }
+    .pipe-tag.t3 { color: var(--step3); }
+
+    .pipe-heading {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    /* "Hover to read" nudge — fades out on hover */
+    .pipe-hint {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--lighter);
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease, height 0.2s ease, margin-top 0.2s ease;
+      overflow: hidden;
+    }
+    .pipe-hint svg { flex-shrink: 0; }
+    .pipeline-step:hover .pipe-hint {
+      opacity: 0;
+      height: 0 !important;
+      margin-top: 0;
+    }
+
+    /* Body text: hidden by default, grid-row expand on hover */
+    .pipe-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.42s cubic-bezier(0.16,1,0.3,1),
+                  opacity 0.35s ease;
+    }
+    .pipeline-step:hover .pipe-body-wrap {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .pipe-body-inner { overflow: hidden; }
+
+    .pipe-body {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--mid);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 2px;
+    }
+
+    /* ════════════════════════════════════════════
+       TWO-TIERED FRAMEWORK
+    ════════════════════════════════════════════ */
+
+    .tier-section { margin-top: 40px; }
+
+    .tier-overview {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    /* Nested circles diagram */
+    .tier-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .outer-ring {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: rgba(77,196,188,0.07);
+      border: 2px solid var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1),
+                  box-shadow 0.35s ease;
+      cursor: default;
+    }
+    .outer-ring:hover {
+      transform: scale(1.05);
+      box-shadow: 0 12px 40px rgba(77,196,188,0.2);
+    }
+    .outer-ring-label {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      white-space: nowrap;
+    }
+    .outer-ring-sub {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: var(--soft);
+      white-space: nowrap;
+    }
+    .inner-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      transition: background 0.3s ease;
+    }
+    .outer-ring:hover .inner-ring {
+      background: var(--teal-dark);
+    }
+    .inner-ring-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.70);
+      margin-bottom: 4px;
+    }
+    .inner-ring-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    /* ── Flip card scene ────────────────────────── */
+    .tier-cards { display: flex; flex-direction: column; gap: 24px; }
+
+    /* Fixed height container — set to back-face height by JS, never changes */
+    .tier-flip-scene {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tier-flipper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    /* Both faces fill the entire scene */
+    .tier-face {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Back face hidden until JS swaps it in */
+    .tier-back { display: none; }
+
+    /* Shared header bar */
+    .tier-head-bar {
+      padding: 18px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .tier-head-bar.t1 { background: var(--teal); }
+    .tier-head-bar.t2 { background: var(--teal-dark); }
+
+    .tier-num {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.60);
+      margin-bottom: 3px;
+    }
+    .tier-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .scope-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 5px 13px;
+      border-radius: 100px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Front face body — two-column grid: text | icon (or icon | text) */
+    .tier-front-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 3fr 2fr;   /* text wider than icon */
+    }
+    .tier-front-body.icon-left {
+      grid-template-columns: 2fr 3fr;   /* tier 2: icon narrower, text wider */
+    }
+
+    .tier-front-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 28px 32px 28px 30px;
+      gap: 14px;
+    }
+    .tier-scope-label {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+    }
+    .tier-teaser {
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.7;
+      color: var(--mid);
+      margin: 0;
+    }
+
+    .tier-front-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--teal-pale);
+      padding: 28px 24px;
+      border-left: 1px solid rgba(77,196,188,0.15);
+    }
+    .tier-front-body.icon-left .tier-front-icon {
+      border-left: none;
+      border-right: 1px solid rgba(77,196,188,0.15);
+    }
+    .tier-front-icon img {
+      width: 100%;
+      max-width: 140px;
+      height: auto;
+      object-fit: contain;
+      opacity: 0.92;
+    }
+
+    /* Flip button — lives in the header bar, styled like the close button */
+    .flip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 100px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .flip-btn:hover {
+      background: rgba(255,255,255,0.30);
+      transform: translateX(2px);
+    }
+    .flip-btn svg { transition: transform 0.2s ease; }
+    .flip-btn:hover svg { transform: translateX(2px); }
+
+    /* Back face body */
+    .tier-detail-body { padding: 22px 26px; }
+    .tier-detail-body p { font-size: 15px; margin-bottom: 14px; }
+
+    /* Close button (back face) */
+    .flip-btn-close {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 100px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+    .flip-btn-close:hover { background: rgba(255,255,255,0.30); }
+
+    /* Lower bound callout */
+    .lower-bound-callout {
+      background: var(--teal-light);
+      border: 1px solid rgba(77,196,188,0.18);
+      border-left: 4px solid var(--teal);
+      border-radius: 0 8px 8px 0;
+      padding: 18px 20px;
+      margin-top: 18px;
+    }
+    .lb-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--teal-dark);
+      margin-bottom: 8px;
+    }
+    .lower-bound-callout p { font-size: 14.5px; margin-bottom: 0; }
+
+    /* ════════════════════════════════════════════
+       FOOTER (simple)
+    ════════════════════════════════════════════ */
+
+    .page-footer {
+      border-top: 1px solid var(--border-light);
+      padding: 28px 40px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .page-footer p {
+      font-size: 12px;
+      color: var(--lighter);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* ════════════════════════════════════════════
+       PROGRESS BAR (top-of-page scroll indicator)
+    ════════════════════════════════════════════ */
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--teal);
+      z-index: 999;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .hero { padding: 44px 24px 40px; }
+      .page { padding: 44px 24px 80px; }
+      .intro-grid { grid-template-columns: 1fr; gap: 32px; }
+      .key-question { position: static; }
+      .toc-steps { flex-wrap: wrap; gap: 8px; }
+      .toc-connector { display: none; }
+      .toc-step { flex: 1 1 40%; }
+      .tier-overview { grid-template-columns: 1fr; }
+      .tier-diagram { order: -1; }
+      .pipeline-step { grid-template-columns: 44px 1fr; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scrollBar"></div>
+
+<!-- ── Navigation ──────────────────────────────────── -->
+<nav class="nav-bar" id="navbar">
+  <div class="nav-inner">
+    <ul class="nav-links">
+      <li><a href="#">About +</a></li>
+      <li><a href="#">Investments +</a></li>
+      <li><a href="#">Programs +</a></li>
+      <li><a href="#">Apply +</a></li>
+      <div class="nav-divider"></div>
+      <li><a href="#">Insights</a></li>
+      <li><a href="#">Impact Areas</a></li>
+      <li>
+        <button class="nav-search-btn" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+      </li>
+    </ul>
+
+    <!-- SIL Logo -->
+    <a href="https://impact.stanford.edu" class="sil-logo" target="_blank" rel="noopener">
+      <svg class="sil-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="2" fill="#4DC4BC"/>
+        <!-- Arrow pointing up-right -->
+        <path d="M9 23 L21 11" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 11 H21 V18" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="sil-logo-text">
+        <span class="l1">Stanford</span>
+        <span class="l2">Impact Labs</span>
+      </div>
+    </a>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Framework Overview</span>
+    <h1>Impact Measurement</h1>
+    <div class="hero-rule"></div>
+  </div>
+</section>
+
+<!-- ── Page content ───────────────────────────────── -->
+<div class="page">
+
+  <!-- ── Intro grid ───────────────────────────────── -->
+  <div class="intro-grid">
+
+    <div class="intro-text reveal">
+      <h1>Impact Measurement at Stanford Impact Labs</h1>
+      <p class="ed-note">Placeholder — to be replaced with final Comms + Investment Refresh language</p>
+      <p>Stanford Impact Labs (SIL) is a university-wide initiative that supports scholars and their collaborators across the public, private, and social sectors to conduct research that addresses pressing social challenges. Since our founding, our ambition has been to put social science to work for society by catalyzing actionable research that improves lives.</p>
+      <p>We advance our mission by investing in research with a clear and direct path to impact: studies that evaluate specific solutions, generate knowledge to shape policy or markets, or respond directly to pressing societal needs. We support scholars to work closely with communities, organizations, and decision-makers to shape questions, generate insights, and translate findings into real-world change.</p>
+    </div>
+
+    <div class="reveal delay-3" style="position: sticky; top: 80px; align-self: start;">
+      <div class="key-question" style="position: static;">
+        <span class="kq-label">Our guiding question</span>
+        <p class="kq-text">Do the benefits of investing in impact-oriented science outweigh the costs?</p>
+        <p class="kq-note">A rigorous, honest approach to measuring impact is central to how we operate—including being honest about what we cannot yet know.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Theory of Change ─────────────────────────── -->
+  <div class="toc-block reveal">
+    <span class="toc-label">SIL Theory of Change — Diagram Placeholder</span>
+    <div class="toc-steps" id="tocSteps">
+      <div class="toc-step pillar">Science<small>Frontier research</small></div>
+      <div class="toc-connector">+</div>
+      <div class="toc-step pillar">Partnership<small>With practitioners</small></div>
+      <div class="toc-connector">→</div>
+      <div class="toc-step">Research &amp; Insights<small>Knowledge produced</small></div>
+      <div class="toc-connector">→</div>
+      <div class="toc-step">Action<small>Policy / Practice / Markets</small></div>
+      <div class="toc-connector">→</div>
+      <div class="toc-step outcome">Impact<small>Improvements in lives</small></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ── Our Approach ──────────────────────────────── -->
+  <div class="reveal">
+    <span class="sec-label">Our Approach</span>
+    <h2>How We Think About Measuring Impact</h2>
+    <p>Our goal is to assess to what extent the projects in our portfolio are on track for impact, and to gauge the size of that impact wherever possible in the form of <strong>concrete improvements on people's lives</strong>. Our portfolio spans disciplines, geographies, and paths to impact—intentionally so. That diversity is a feature, but it also demands flexibility: our framework is designed to balance rigorous, evidence-based assessment with honest acknowledgment of the clear limitations to observing how science exactly translates into concrete changes in society.</p>
+    <p>At a high level, our framework tracks progress along three sequential questions:</p>
+  </div>
+
+  <!-- ── Vertical Pipeline ─────────────────────────── -->
+  <div class="pipeline">
+
+    <div class="pipeline-step reveal delay-1">
+      <div class="pipe-num-col">
+        <div class="pipe-circle c1">I</div>
+        <div class="pipe-connector"></div>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-card">
+          <span class="pipe-tag t1">Discovery</span>
+          <div class="pipe-heading">Are projects generating insights with impact potential?</div>
+          <span class="pipe-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            Hover to read more
+          </span>
+          <div class="pipe-body-wrap">
+            <div class="pipe-body-inner">
+              <p class="pipe-body">Whether projects are generating insights with high potential for impact through clear, evidence-supported theories of change — establishing that the science is pointing somewhere important.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step reveal delay-2">
+      <div class="pipe-num-col">
+        <div class="pipe-circle c2">II</div>
+        <div class="pipe-connector"></div>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-card">
+          <span class="pipe-tag t2">Activation</span>
+          <div class="pipe-heading">Are those insights reaching those who can act?</div>
+          <span class="pipe-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            Hover to read more
+          </span>
+          <div class="pipe-body-wrap">
+            <div class="pipe-body-inner">
+              <p class="pipe-body">Whether those insights are reaching and influencing practitioners, policymakers, and organizations positioned to act — and whether this puts the project on track to generating impact. The bridge between knowledge and change.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pipeline-step reveal delay-3">
+      <div class="pipe-num-col">
+        <div class="pipe-circle c3">III</div>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-card">
+          <span class="pipe-tag t3">Verification</span>
+          <div class="pipe-heading">Can the impact be measured with confidence?</div>
+          <span class="pipe-hint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            Hover to read more
+          </span>
+          <div class="pipe-body-wrap">
+            <div class="pipe-body-inner">
+              <p class="pipe-body">Whether a project's insights have been adopted for impact and that impact can be quantified — reaching the level of evidence where rigorous measurement is possible and meaningful.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="reveal">We use evidence across all three questions to inform a two-tiered framework:</p>
+
+  <hr class="divider">
+
+  <!-- ── Two Tiers ─────────────────────────────────── -->
+  <div class="reveal">
+    <span class="sec-label">The Two-Tiered Framework</span>
+    <h2>From Portfolio Assessment to Social Return</h2>
+  </div>
+
+  <div class="tier-section">
+
+    <div class="tier-overview">
+      <p class="reveal">The two tiers address different questions at different levels of depth — Tier 1 covers nearly the entire portfolio; Tier 2 goes further for the subset of projects where the evidence is strongest and the data allow rigorous quantification.</p>
+      <div class="tier-diagram reveal delay-2">
+        <div class="outer-ring">
+          <span class="outer-ring-label">Tier 1</span>
+          <div class="inner-ring">
+            <span class="inner-ring-label">Tier 2</span>
+            <span class="inner-ring-text">Highest-evidence projects</span>
+          </div>
+          <span class="outer-ring-sub">(Almost) full portfolio</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tier-cards">
+
+      <!-- Tier 1 flip card -->
+      <div class="tier-flip-scene reveal delay-1" id="scene-tier1">
+        <div class="tier-flipper" id="flip-tier1">
+
+          <!-- FRONT -->
+          <div class="tier-face tier-front">
+            <div class="tier-head-bar t1">
+              <div>
+                <span class="tier-num">Tier 1</span>
+                <span class="tier-title">Portfolio-Wide Assessment Framework</span>
+              </div>
+              <button class="flip-btn" data-target="flip-tier1">
+                Explore
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <!-- text left, icon right -->
+            <div class="tier-front-body">
+              <div class="tier-front-text">
+                <span class="tier-scope-label">~All projects</span>
+                <p class="tier-teaser">A common language for assessing progress toward impact across the full portfolio — disciplined by evidence, honest about what we can and cannot yet know.</p>
+              </div>
+              <div class="tier-front-icon">
+                <img src="icon_tier_a.png" alt="Portfolio assessment icon">
+              </div>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="tier-face tier-back">
+            <div class="tier-head-bar t1">
+              <div>
+                <span class="tier-num">Tier 1</span>
+                <span class="tier-title">Portfolio-Wide Assessment Framework</span>
+              </div>
+              <button class="flip-btn-close" data-target="flip-tier1" style="margin-left:auto; flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Close
+              </button>
+            </div>
+            <div class="tier-detail-body">
+              <p>Creates a common language for assessing progress toward impact—mapping each project's distinct path to concrete markers of evidence, grounded in SIL's own assessments of what each project is on track to achieve and where impact is most likely to be concentrated.</p>
+              <p>Rather than claiming precision we don't have, we use available evidence to discipline our impact assessments and capture meaningful, order-of-magnitude differences in impact potential. As projects mature, we compare how they fare against our assessments and update our impact metrics—holding ourselves accountable to the ways in which scientific knowledge translates into action, while acknowledging the limits of observation over time and across complex systems.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tier 2 flip card -->
+      <div class="tier-flip-scene reveal delay-2" id="scene-tier2">
+        <div class="tier-flipper" id="flip-tier2">
+
+          <!-- FRONT -->
+          <div class="tier-face tier-front">
+            <div class="tier-head-bar t2">
+              <div>
+                <span class="tier-num">Tier 2</span>
+                <span class="tier-title">Social Return on Investment (SROI)</span>
+              </div>
+              <button class="flip-btn" data-target="flip-tier2">
+                Explore
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <!-- icon left, text right -->
+            <div class="tier-front-body icon-left">
+              <div class="tier-front-icon">
+                <img src="icon_tier_b.png" alt="Social return on investment icon">
+              </div>
+              <div class="tier-front-text">
+                <span class="tier-scope-label">Highest-evidence subset</span>
+                <p class="tier-teaser">For the strongest-evidence projects, we estimate Social Return on Investment — providing a rigorous, intentionally conservative lower bound on portfolio impact.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="tier-face tier-back">
+            <div class="tier-head-bar t2">
+              <div>
+                <span class="tier-num">Tier 2</span>
+                <span class="tier-title">Social Return on Investment (SROI)</span>
+              </div>
+              <button class="flip-btn-close" data-target="flip-tier2" style="margin-left:auto; flex-shrink:0;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Close
+              </button>
+            </div>
+            <div class="tier-detail-body">
+              <p>For projects that show the strongest evidence of impact under Tier 1—and where available data support rigorous quantitative evaluation—we estimate their Social Return on Investment (SROI). Rather than monetizing each project individually, our goal is to take a portfolio approach and make progress on knowing whether the benefits of our approach to investing in impact-oriented science are worth the costs.</p>
+              <div class="lower-bound-callout">
+                <span class="lb-label">A deliberate lower bound</span>
+                <p>By limiting this analysis to our most tractable and measurable projects, the resulting figure will be, by design, a lower bound on total portfolio impact—we are most certainly underestimating our impact given our selected set of projects, and that is intentional. If a limited set of projects can still generate enough benefit to justify the whole portfolio, it makes a compelling, credible case for sustaining our model, and more generally for the need to fund scientific work that directly tackles society's most pressing problems.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Footer ─────────────────────────────────────── -->
+<footer class="page-footer">
+  <p>Stanford Impact Labs · Impact Measurement Framework · Internal Working Document</p>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+  /* ── Scroll progress bar ──────────────────── */
+  const scrollBar = document.getElementById('scrollBar');
+  const navbar    = document.getElementById('navbar');
+
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total    = document.body.scrollHeight - window.innerHeight;
+    scrollBar.style.width = (scrolled / total * 100) + '%';
+
+    // shadow on nav when scrolled
+    navbar.classList.toggle('scrolled', scrolled > 10);
+  }, { passive: true });
+
+  /* ── Intersection Observer: generic reveals ─ */
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right')
+    .forEach(el => revealObserver.observe(el));
+
+  /* ── Theory of Change: staggered step reveal ─ */
+  const tocSteps    = document.querySelectorAll('.toc-step');
+  const tocBlock    = document.querySelector('.toc-block');
+
+  // Set initial hidden state (will be revealed on scroll)
+  tocSteps.forEach((step, i) => {
+    step.style.opacity   = '0';
+    step.style.transform = 'translateY(18px)';
+    step.style.transition = `opacity 0.5s ease ${0.15 + i * 0.12}s,
+                             transform 0.5s ease ${0.15 + i * 0.12}s`;
+  });
+
+  const tocObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocSteps.forEach(step => {
+          step.style.opacity   = '1';
+          step.style.transform = 'translateY(0)';
+        });
+        tocObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+
+  if (tocBlock) tocObserver.observe(tocBlock);
+
+  /* ── Pipeline: animate connector lines ───── */
+  const connectors = document.querySelectorAll('.pipe-connector');
+  connectors.forEach(c => {
+    c.style.transformOrigin = 'top center';
+    c.style.transform       = 'scaleY(0)';
+    c.style.transition      = 'transform 0.5s ease 0.4s';
+  });
+
+  const pipelineObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        connectors.forEach(c => { c.style.transform = 'scaleY(1)'; });
+        pipelineObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  const pipeline = document.querySelector('.pipeline');
+  if (pipeline) pipelineObserver.observe(pipeline);
+
+  /* ── Flip cards: two-phase rotation ──────── */
+  // Phase 1: rotate to 90° (edge-on → invisible)
+  // At 90°: swap face content + update height
+  // Phase 2: rotate from -90° back to 0° (new face slides in)
+  // This avoids all backface-visibility / overflow:hidden conflicts.
+
+  function measureBack(scene) {
+    const back = scene.querySelector('.tier-back');
+    // Temporarily render off-screen to measure
+    const saved = back.style.cssText;
+    back.style.cssText =
+      'display:block; position:absolute; top:0; left:0;' +
+      'width:' + scene.offsetWidth + 'px; visibility:hidden; pointer-events:none;';
+    const h = back.offsetHeight;
+    back.style.cssText = saved;
+    return h;
+  }
+
+  function initFlipScenes() {
+    document.querySelectorAll('.tier-flip-scene').forEach(scene => {
+      const backH = measureBack(scene);
+
+      scene.dataset.showing = 'front';
+      // Card is always the back-face height — no jumping, ever
+      scene.style.height    = backH + 'px';
+    });
+  }
+
+  if (document.fonts) {
+    document.fonts.ready.then(initFlipScenes);
+  } else {
+    setTimeout(initFlipScenes, 200);
+  }
+
+  function flipCard(targetId) {
+    const flipper = document.getElementById(targetId);
+    if (flipper._animating) return;          // prevent double-clicks mid-flight
+    flipper._animating = true;
+
+    const scene        = flipper.closest('.tier-flip-scene');
+    const front        = flipper.querySelector('.tier-front');
+    const back         = flipper.querySelector('.tier-back');
+    const showingFront = scene.dataset.showing === 'front';
+
+    // ── Phase 1: rotate to edge ──────────────
+    flipper.style.transition = 'transform 0.25s ease-in';
+    flipper.style.transform  = 'perspective(1200px) rotateY(90deg)';
+
+    flipper.addEventListener('transitionend', function phase1() {
+      flipper.removeEventListener('transitionend', phase1);
+
+      // Swap faces at the invisible midpoint — no height change needed.
+      // Use '' to clear inline style (restores CSS class value: flex for front,
+      // none for back). Use 'flex' explicitly when forcing back face visible.
+      if (showingFront) {
+        front.style.display   = 'none';
+        back.style.display    = 'flex';   // override CSS 'none' → flex container
+        scene.dataset.showing = 'back';
+      } else {
+        back.style.display    = '';       // restore CSS: display:none
+        front.style.display   = '';       // restore CSS: display:flex
+        scene.dataset.showing = 'front';
+      }
+
+      // ── Phase 2: snap to opposite edge, rotate back to 0° ──
+      flipper.style.transition = 'none';
+      flipper.style.transform  = 'perspective(1200px) rotateY(-90deg)';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flipper.style.transition = 'transform 0.25s ease-out';
+          flipper.style.transform  = 'perspective(1200px) rotateY(0deg)';
+
+          flipper.addEventListener('transitionend', function phase2() {
+            flipper.removeEventListener('transitionend', phase2);
+            flipper._animating = false;
+          }, { once: true });
+        });
+      });
+    }, { once: true });
+  }
+
+  // Wire up all flip / close buttons
+  document.querySelectorAll('.flip-btn, .flip-btn-close').forEach(btn => {
+    btn.addEventListener('click', () => flipCard(btn.dataset.target));
+  });
+</script>
+
+</body>
+</html>
